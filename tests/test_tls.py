@@ -32,7 +32,7 @@ def test_validate_https_url_rejects_non_https(url):
 
 
 def test_inspect_certificate_rejects_non_positive_timeout():
-    with pytest.raises(ValueError, match="timeout must be greater than zero"):
+    with pytest.raises(ValueError, match="timeout must be a finite number greater than zero"):
         inspect_certificate("https://example.com", timeout=0)
 
 
@@ -247,3 +247,12 @@ def test_tls_cli_reports_errors_without_traceback(mock_inspect, monkeypatch, cap
         main()
 
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), float("-inf")])
+def test_inspect_certificate_rejects_non_finite_timeout(timeout):
+    with pytest.raises(
+        ValueError,
+        match="timeout must be a finite number greater than zero",
+    ):
+        inspect_certificate("https://example.com", timeout=timeout)
