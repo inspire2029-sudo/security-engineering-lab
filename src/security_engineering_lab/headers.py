@@ -23,10 +23,21 @@ RECOMMENDED_HEADERS = (
 
 
 def validate_url(url: str) -> str:
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        valid_scheme = parsed.scheme in {"http", "https"}
+        valid_host = bool(parsed.hostname)
+        # Accessing .port validates that an explicit port is numeric and in range.
+        parsed.port
+    except ValueError as exc:
+        raise ValueError(
+            "URL must include a valid http or https scheme, hostname, and port"
+        ) from exc
 
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise ValueError("URL must include an http or https scheme")
+    if not valid_scheme or not valid_host:
+        raise ValueError(
+            "URL must include a valid http or https scheme and hostname"
+        )
 
     return url
 
