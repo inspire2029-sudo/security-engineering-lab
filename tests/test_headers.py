@@ -211,3 +211,19 @@ def test_inspect_headers_rejects_non_finite_timeout(timeout):
         match="timeout must be a finite number greater than zero",
     ):
         inspect_headers("https://example.com", timeout=timeout)
+
+
+@pytest.mark.parametrize("timeout", ["nan", "inf", "-inf"])
+def test_header_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["security-header-inspector", "https://example.com", "--timeout", timeout],
+    )
+
+    with pytest.raises(
+        SystemExit,
+        match="error: timeout must be a finite number greater than zero",
+    ):
+        main()
+
+    assert capsys.readouterr().out == ""
