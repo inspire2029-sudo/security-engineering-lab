@@ -227,3 +227,15 @@ def test_header_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
         main()
 
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://user:password@example.com",
+        "http://token@example.com",
+    ],
+)
+def test_validate_url_rejects_embedded_credentials(url):
+    with pytest.raises(ValueError, match="URL must not include embedded credentials"):
+        validate_url(url)
