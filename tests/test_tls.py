@@ -274,3 +274,15 @@ def test_tls_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
         main()
 
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://user:password@example.com",
+        "https://token@example.com:8443",
+    ],
+)
+def test_validate_https_url_rejects_embedded_credentials(url):
+    with pytest.raises(ValueError, match="URL must not include embedded credentials"):
+        validate_https_url(url)
