@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from urllib.parse import urlparse
 
 import requests
@@ -45,8 +46,8 @@ def validate_url(url: str) -> str:
 def inspect_headers(url: str, timeout: float = 10.0) -> list[HeaderCheck]:
     validate_url(url)
 
-    if timeout <= 0:
-        raise ValueError("timeout must be greater than zero")
+    if not isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite number greater than zero")
 
     try:
         response = requests.get(
