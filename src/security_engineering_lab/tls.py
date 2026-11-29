@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import socket
 import ssl
+from math import isfinite
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -39,8 +40,8 @@ def validate_https_url(url: str) -> tuple[str, int]:
 def inspect_certificate(url: str, timeout: float = 10.0) -> TLSCertificate:
     hostname, port = validate_https_url(url)
 
-    if timeout <= 0:
-        raise ValueError("timeout must be greater than zero")
+    if not isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite number greater than zero")
 
     context = ssl.create_default_context()
 
