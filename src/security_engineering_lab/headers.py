@@ -40,6 +40,9 @@ def validate_url(url: str) -> str:
             "URL must include a valid http or https scheme and hostname"
         )
 
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("URL must not include embedded credentials")
+
     return url
 
 
