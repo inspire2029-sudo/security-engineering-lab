@@ -256,3 +256,21 @@ def test_inspect_certificate_rejects_non_finite_timeout(timeout):
         match="timeout must be a finite number greater than zero",
     ):
         inspect_certificate("https://example.com", timeout=timeout)
+
+
+@pytest.mark.parametrize("timeout", ["nan", "inf", "-inf"])
+def test_tls_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
+    from security_engineering_lab.tls_cli import main
+
+    monkeypatch.setattr(
+        "sys.argv",
+        ["tls-certificate-inspector", "https://example.com", "--timeout", timeout],
+    )
+
+    with pytest.raises(
+        SystemExit,
+        match="error: timeout must be a finite number greater than zero",
+    ):
+        main()
+
+    assert capsys.readouterr().out == ""
