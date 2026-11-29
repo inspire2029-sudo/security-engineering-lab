@@ -189,3 +189,16 @@ def test_cli_reports_errors_without_traceback(mock_inspect, monkeypatch, capsys)
         main()
 
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com:not-a-port",
+        "https://example.com:70000",
+        "https://[2001:db8::1",
+    ],
+)
+def test_validate_url_rejects_malformed_authority(url):
+    with pytest.raises(ValueError):
+        validate_url(url)
