@@ -306,3 +306,10 @@ def test_tls_cli_rejects_embedded_credentials(monkeypatch, capsys):
         main()
 
     assert capsys.readouterr().out == ""
+
+
+def test_validate_https_url_accepts_ipv6_authority_and_explicit_port():
+    assert validate_https_url("https://[2001:db8::1]:8443") == (
+        "2001:db8::1",
+        8443,
+    )
