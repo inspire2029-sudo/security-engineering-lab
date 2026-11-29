@@ -257,3 +257,10 @@ def test_header_cli_rejects_embedded_credentials(monkeypatch, capsys):
         main()
 
     assert capsys.readouterr().out == ""
+
+
+def test_validate_url_accepts_ipv6_authority_and_explicit_port():
+    assert (
+        validate_url("https://[2001:db8::1]:8443")
+        == "https://[2001:db8::1]:8443"
+    )
