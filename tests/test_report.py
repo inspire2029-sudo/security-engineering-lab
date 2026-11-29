@@ -187,3 +187,19 @@ def test_inspect_site_rejects_non_finite_timeout_before_network_calls(timeout):
             inspect_site("https://example.com", timeout=timeout)
 
     mock_headers.assert_not_called()
+
+
+@pytest.mark.parametrize("timeout", ["nan", "inf", "-inf"])
+def test_site_report_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["security-site-report", "https://example.com", "--timeout", timeout],
+    )
+
+    with pytest.raises(
+        SystemExit,
+        match="error: timeout must be a finite number greater than zero",
+    ):
+        main()
+
+    assert capsys.readouterr().out == ""
