@@ -117,3 +117,45 @@ def test_report_cli_reports_errors_without_traceback(mock_inspect, monkeypatch, 
         main()
 
     assert capsys.readouterr().out == ""
+
+
+def test_inspect_site_rejects_invalid_url_before_network_access():
+    with (
+        patch("security_engineering_lab.report.inspect_headers") as inspect_headers_mock,
+        patch("security_engineering_lab.report.inspect_certificate") as inspect_certificate_mock,
+    ):
+        with pytest.raises(ValueError, match="URL must include an http or https scheme"):
+            inspect_site("ftp://example.com")
+
+    inspect_headers_mock.assert_not_called()
+    inspect_certificate_mock.assert_not_called()
+
+
+@pytest.mark.parametrize("timeout", [-1, -0.1])
+def test_inspect_site_rejects_negative_timeout(timeout):
+    with patch("security_engineering_lab.report.inspect_headers") as inspect_headers_mock:
+        with pytest.raises(ValueError, match="timeout must be greater than zero"):
+            inspect_site("http://example.com", timeout=timeout)
+
+    inspect_headers_mock.assert_not_called()
+
+
+@patch("security_engineering_lab.report_cli.inspect_site")
+def test_report_cli_text_output_marks_tls_as_not_applicable_for_http(
+    mock_inspect, monkeypatch, capsys
+):
+    mock_inspect.return_value = SiteSecurityReport(
+        url="http://example.com",
+        headers=[HeaderCheck("X-Content-Type-Options", True, "nosniff")],
+        certificate=None,
+    )
+    monkeypatch.setattr(
+        "sys.argv",
+        ["security-site-report", "http://example.com"],
+    )
+
+    main()
+
+    output = capsys.readouterr().out
+    assert "X-Content-Type-Options: present" in output
+    assert "TLS certificate: not applicable for HTTP" in output
