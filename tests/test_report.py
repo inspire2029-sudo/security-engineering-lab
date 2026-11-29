@@ -203,3 +203,17 @@ def test_site_report_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys
         main()
 
     assert capsys.readouterr().out == ""
+
+
+@patch("security_engineering_lab.report.inspect_certificate")
+@patch("security_engineering_lab.report.inspect_headers")
+def test_inspect_site_treats_uppercase_http_scheme_as_non_tls(
+    mock_headers, mock_certificate
+):
+    mock_headers.return_value = []
+
+    result = inspect_site("HTTP://example.com")
+
+    assert result.certificate is None
+    mock_headers.assert_called_once_with("HTTP://example.com", timeout=10.0)
+    mock_certificate.assert_not_called()
