@@ -32,7 +32,7 @@ def test_validate_url_rejects_invalid_urls(url):
 
 
 def test_inspect_headers_rejects_non_positive_timeout():
-    with pytest.raises(ValueError, match="timeout must be greater than zero"):
+    with pytest.raises(ValueError, match="timeout must be a finite number greater than zero"):
         inspect_headers("https://example.com", timeout=0)
 
 
@@ -202,3 +202,12 @@ def test_cli_reports_errors_without_traceback(mock_inspect, monkeypatch, capsys)
 def test_validate_url_rejects_malformed_authority(url):
     with pytest.raises(ValueError):
         validate_url(url)
+
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), float("-inf")])
+def test_inspect_headers_rejects_non_finite_timeout(timeout):
+    with pytest.raises(
+        ValueError,
+        match="timeout must be a finite number greater than zero",
+    ):
+        inspect_headers("https://example.com", timeout=timeout)
