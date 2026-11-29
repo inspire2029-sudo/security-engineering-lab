@@ -27,11 +27,12 @@ python -m pip install -e ".[dev]"
 Run the same checks used by the GitHub Actions workflow:
 
 ```bash
+python -m ruff check src tests
 python -m compileall -q src tests
 python -m pytest -q
 ```
 
-The CI workflow tests the supported Python versions independently. A local pass on one interpreter does not replace the full CI matrix.
+The CI workflow runs Ruff, compilation, and the test suite across Python 3.10–3.13. A local pass on one interpreter does not replace the full CI matrix.
 
 ## Pull request expectations
 
