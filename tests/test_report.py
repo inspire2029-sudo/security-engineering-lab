@@ -159,3 +159,31 @@ def test_report_cli_text_output_marks_tls_as_not_applicable_for_http(
     output = capsys.readouterr().out
     assert "X-Content-Type-Options: present" in output
     assert "TLS certificate: not applicable for HTTP" in output
+
+
+@patch("security_engineering_lab.report.inspect_certificate")
+@patch("security_engineering_lab.report.inspect_headers")
+def test_inspect_site_treats_uppercase_https_scheme_as_tls(
+    mock_headers, mock_certificate
+):
+    mock_headers.return_value = []
+    certificate = make_certificate()
+    mock_certificate.return_value = certificate
+
+    result = inspect_site("HTTPS://example.com")
+
+    assert result.certificate == certificate
+    mock_headers.assert_called_once_with("HTTPS://example.com", timeout=10.0)
+    mock_certificate.assert_called_once_with("HTTPS://example.com", timeout=10.0)
+
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), float("-inf")])
+def test_inspect_site_rejects_non_finite_timeout_before_network_calls(timeout):
+    with patch("security_engineering_lab.report.inspect_headers") as mock_headers:
+        with pytest.raises(
+            ValueError,
+            match="timeout must be a finite number greater than zero",
+        ):
+            inspect_site("https://example.com", timeout=timeout)
+
+    mock_headers.assert_not_called()
