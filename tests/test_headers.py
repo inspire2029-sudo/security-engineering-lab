@@ -239,3 +239,21 @@ def test_header_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
 def test_validate_url_rejects_embedded_credentials(url):
     with pytest.raises(ValueError, match="URL must not include embedded credentials"):
         validate_url(url)
+
+
+def test_header_cli_rejects_embedded_credentials(monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "security-header-inspector",
+            "https://user:password@example.com",
+        ],
+    )
+
+    with pytest.raises(
+        SystemExit,
+        match="error: URL must not include embedded credentials",
+    ):
+        main()
+
+    assert capsys.readouterr().out == ""
