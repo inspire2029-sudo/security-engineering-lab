@@ -65,6 +65,13 @@ tls-certificate-inspector https://example.com
 security-site-report https://example.com
 ```
 
+
+### Input validation and safe handling
+
+The HTTP and TLS inspectors validate the URL authority before opening a network connection. Malformed host/port values and URLs containing embedded usernames or passwords are rejected. Inspection timeouts must be finite positive numbers; zero, negative values, NaN, and infinity are rejected before network access.
+
+The tools follow HTTP redirects for header inspection and use the platform's default certificate-verifying TLS context for certificate inspection. Results are observations from the requested checks, not a complete vulnerability assessment. Use the utilities only against systems you own or are authorized to assess.
+
 ## Project layout
 
 ```text
