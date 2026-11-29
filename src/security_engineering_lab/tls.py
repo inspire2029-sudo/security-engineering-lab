@@ -33,6 +33,9 @@ def validate_https_url(url: str) -> tuple[str, int]:
     if parsed.scheme != "https" or not parsed.hostname:
         raise ValueError("URL must use https and include a hostname")
 
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("URL must not include embedded credentials")
+
     port = parsed.port or 443
     return parsed.hostname, port
 
