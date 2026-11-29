@@ -286,3 +286,23 @@ def test_tls_cli_rejects_non_finite_timeout(timeout, monkeypatch, capsys):
 def test_validate_https_url_rejects_embedded_credentials(url):
     with pytest.raises(ValueError, match="URL must not include embedded credentials"):
         validate_https_url(url)
+
+
+def test_tls_cli_rejects_embedded_credentials(monkeypatch, capsys):
+    from security_engineering_lab.tls_cli import main
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "tls-certificate-inspector",
+            "https://user:password@example.com",
+        ],
+    )
+
+    with pytest.raises(
+        SystemExit,
+        match="error: URL must not include embedded credentials",
+    ):
+        main()
+
+    assert capsys.readouterr().out == ""
